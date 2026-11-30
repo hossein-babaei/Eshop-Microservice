@@ -1,4 +1,4 @@
-﻿namespace Catalog.API.Features.Product.CreateProduct;
+﻿namespace Catalog.API.Features.Products.CreateProduct;
 
 public record CreateProductRequest(
     string Name,

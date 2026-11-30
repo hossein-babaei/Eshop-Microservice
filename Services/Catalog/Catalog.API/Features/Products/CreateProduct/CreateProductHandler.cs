@@ -1,7 +1,4 @@
-﻿namespace Catalog.API.Features.Product.CreateProduct;
-
-using BuildingBlocks.CQRS;
-using Catalog.API.Models;
+﻿namespace Catalog.API.Features.Products.CreateProduct;
 
 public record CreateProductCommand(
     string Name,
@@ -13,7 +10,8 @@ public record CreateProductCommand(
 
 public record CreateProductResult(Guid Id);
 
-public class CreateProductHandler : ICommandHandler<CreateProductCommand, CreateProductResult>
+public class CreateProductHandler(IDocumentSession session)
+    : ICommandHandler<CreateProductCommand, CreateProductResult>
 {
     public async Task<CreateProductResult> Handle(CreateProductCommand command, CancellationToken cancellationToken)
     {
@@ -27,9 +25,11 @@ public class CreateProductHandler : ICommandHandler<CreateProductCommand, Create
             Name = command.Name
         };
         //Save product entity to database
+        session.Store(product);
+        await session.SaveChangesAsync();
 
         //Return result with created product ID
 
-        return new CreateProductResult(Guid.NewGuid());
+        return new CreateProductResult(product.Id);
     }
 }
